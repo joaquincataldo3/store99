@@ -18,7 +18,8 @@ export const findStockByModel = async (modelId) => {
             { association: 'brand' }
             ]
         }
-        ]
+        ],
+        order: [[Sequelize.col('size.us_size'), 'DESC']]
     });
 }
 
