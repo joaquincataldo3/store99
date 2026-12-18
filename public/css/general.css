@@ -46,6 +46,13 @@ main {
   --light-grey: rgb(224, 224, 224);
   --heavy-grey: rgb(122, 122, 122);
   --light-red: #fc4d4d;
+  --navy: #001860;
+  --navy-hover: #12307f;
+  --red: #d80818;
+  --ink: #10131c;
+  --mute: #565c6b;
+  --panel: #f1f2f5;
+  --line: #dfe2e8;
 }
 
 .titles-container, .filter-container {

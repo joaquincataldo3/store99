@@ -4,134 +4,103 @@
 <head>
     <%- include ('partials/head') %>
     <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/models-list.css">
-    <script type="module" src="/scripts/home.js"></script>
 </head>
 
 <body>
-    <%- include ('partials/header') %>
-  <main>
-<!-- Mobile carousel: 2 slides -->
-<div class="carousel carousel--mobile" id="heroCarouselMobile" aria-roledescription="carousel" aria-label="Destacados">
-  <div class="slides" id="heroSlidesMobile" aria-live="polite">
-    <div class="slide" role="group" aria-label="Slide 1 de 2">
-      <picture>
-        <!-- En escritorio este carrusel está oculto: no descarga el banner -->
-        <source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
-        <img src="/assets/banner1_mobile.jpg" alt="Zapatillas exclusivas Nike" loading="eager" fetchpriority="high" />
-      </picture>
-    </div>
-    <div class="slide" role="group" aria-label="Slide 2 de 2">
-      <img src="/assets/img-2-slider.webp" alt="Adidas Harden Vol. 8" loading="lazy" />
-    </div>
-  </div>
-  <div class="dots" id="heroDotsMobile" aria-hidden="false"></div>
-</div>
+  <%- include ('partials/header') %>
+  <main class="home">
 
-<!-- Desktop carousel: 3 slides -->
-<div class="carousel carousel--desktop" id="heroCarousel" aria-roledescription="carousel" aria-label="Destacados">
-  <div class="slides" id="heroSlides" aria-live="polite">
-    <div class="slide" role="group" aria-label="Slide 1 de 3">
-      <picture>
-        <!-- En celular este carrusel está oculto: no descarga el banner -->
-        <source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
-        <img src="/assets/banner1.webp" alt="Zapatillas exclusivas Nike" loading="eager" fetchpriority="high" />
-      </picture>
-    </div>
-    <div class="slide" role="group" aria-label="Slide 2 de 3">
-      <img src="/assets/banner2.webp" alt="Adidas Harden Vol. 8" loading="lazy" />
-    </div>
-    <div class="slide" role="group" aria-label="Slide 3 de 3">
-      <img src="/assets/banner3.webp" alt="Li-Ning Way of Wade 11" loading="lazy" />
-    </div>
-  </div>
-  <div class="dots" id="heroDots" aria-hidden="false"></div>
-</div>
-
-
-</section>
-
-    <!-- VENTAJAS / VALUE PROPS -->
-    <section class="value-props">
-      <div class="props-container props-grid">
-        <article class="prop">
-          <div class="prop-ico" aria-hidden><img class="home-icon" src="/assets/2.png" alt=""></div>
-          <h3>Autenticidad garantizada</h3>
-          <p>Trabajamos con retailers oficiales y chequeos de calidad en origen en USA.</p>
-        </article>
-        <article class="prop">
-          <div class="prop-ico" aria-hidden><img class="home-icon" src="/assets/1.png" alt=""></div>
-          <h3>Envío a todo el país</h3>
-          <p>Seguimiento puerta a puerta y embalaje protegido.</p>
-        </article>
-        <article class="prop">
-          <div class="prop-ico" aria-hidden><img class="home-icon" src="/assets/3.png" alt=""></div>
-          <h3>Asesoría personalizada</h3>
-          <p>Te ayudamos a elegir talla y silueta según tu juego.</p>
-        </article>
-      </div>
-    </section>
-    
-    <section class="brands-slider">
-      <button class="brands-arrow brands-prev" aria-label="Anterior">
-        <img src="/assets/arrow-right.png" alt="" class="arrow-flipped">
-      </button>
-      <div class="brands-viewport">
-        <div class="brands-track" id="brandsTrack">
-          <div class="brand-item"><img src="/assets/nike-logo.webp" alt="Nike"></div>
-          <div class="brand-item"><img src="/assets/adidas-logo.webp" alt="Adidas"></div>
-          <div class="brand-item"><img src="/assets/under-armour-logo.webp" alt="Under Armour"></div>
-          <div class="brand-item"><img src="/assets/puma-logo.png" alt="Puma"></div>
-          <div class="brand-item"><img src="/assets/anta-logo.png" alt="Anta"></div>
-          <div class="brand-item"><img src="/assets/lining-logo.png" alt="Li-Ning"></div>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Zapatillas de básquet originales, traídas de EEUU</h1>
+        <p>Elegí tu par. Si no está en Buenos Aires, te lo traemos.</p>
+        <div class="hero-actions">
+          <a class="hero-btn hero-btn--main" href="/zapatillas-stock"><strong>Ver stock</strong>Entrega inmediata</a>
+          <a class="hero-btn" href="/zapatillas-encargue?categoryId=1"><strong>Encargue</strong>Zapatillas exclusivas</a>
         </div>
       </div>
-      <button class="brands-arrow brands-next" aria-label="Siguiente">
-        <img src="/assets/arrow-right.png" alt="">
-      </button>
+      <!-- Collage: para cambiar una foto, subir otra con otro nombre y actualizar su src -->
+      <div class="hero-collage">
+        <div class="panel panel--left"><img src="/assets/inicio/jugador-ja.webp" alt="Ja Morant"></div>
+        <div class="panel panel--top"><img src="/assets/inicio/jugador-kyrie.webp" alt="Kyrie Irving"></div>
+        <div class="panel panel--bottom"><img src="/assets/inicio/jugador-sabrina.webp" alt="Sabrina Ionescu"></div>
+        <div class="panel panel--right"><img src="/assets/inicio/jugador-caitlin.webp" alt="Caitlin Clark"></div>
+      </div>
     </section>
 
-    <section class="shoe-grid latest" id="shoe-list">
-      <p class="latest-label">Últimas publicadas</p>
+    <% if (latest.length) { %>
+    <section class="home-section">
+      <div class="section-head">
+        <h2>Últimas publicadas</h2>
+        <a class="see-all" href="/zapatillas-encargue?categoryId=1">Ver todas</a>
+      </div>
+      <div class="latest-grid">
+        <% latest.forEach(shoe => { %>
+        <a class="shoe" href="/modelo/<%= shoe.id %>">
+          <span class="shoe-photo">
+            <% if (shoe.image) { %><img loading="lazy" src="<%= shoe.image %>" alt=""><% } %>
+            <span class="badge <%= shoe.inStock ? 'badge--stock' : '' %>"><%= shoe.inStock ? 'En stock' : 'Por encargue' %></span>
+          </span>
+          <span class="shoe-name"><%= shoe.name %></span>
+          <span class="shoe-color"><%= shoe.color %></span>
+        </a>
+        <% }) %>
+      </div>
     </section>
-   
-    <section class="novedades">
-      <h2 class="novedades-title">Novedades</h2>
+    <% } %>
 
-      <article class="novedad-card novedad-dark">
-        <div class="novedad-img-wrap">
-          <img loading="lazy" src="/assets/ja3byyou.webp" alt="Nike JA 3 By You">
+    <section class="by-you">
+      <div class="home-section">
+        <div class="section-head"><h2>Diseñá la tuya con Nike By You</h2></div>
+        <div class="by-you-grid">
+          <article class="by-you-card">
+            <img loading="lazy" src="/assets/ja3byyou.webp" alt="Nike JA 3 By You">
+            <div class="by-you-body">
+              <h3>JA 3 By You</h3>
+              <p>La zapatilla de Ja Morant, ahora con tu firma. Elegí cada color y cada detalle, desde los cordones hasta la suela.</p>
+              <a class="wa-btn" href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hola! Consulto por la JA 3 By You') %>" target="_blank" rel="noopener"><%- include('partials/wa-icon') %>Consultar por WhatsApp</a>
+            </div>
+          </article>
+          <article class="by-you-card">
+            <img loading="lazy" src="/assets/sabrina3byyou.webp" alt="Nike Sabrina 3 By You">
+            <div class="by-you-body">
+              <h3>Sabrina 3 By You</h3>
+              <p>La firma de Sabrina Ionescu, personalizable de punta a punta. Combiná la base, el Swoosh y los detalles a tu gusto.</p>
+              <a class="wa-btn" href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hola! Consulto por la Sabrina 3 By You') %>" target="_blank" rel="noopener"><%- include('partials/wa-icon') %>Consultar por WhatsApp</a>
+            </div>
+          </article>
         </div>
-        <div class="novedad-body">
-          <p class="novedad-label">Nike By You</p>
-          <h3 class="novedad-name">JA 3 By You</h3>
-          <p class="novedad-desc">
-            La zapatilla de Ja Morant, ahora con tu firma. Elegí cada color, cada material, cada detalle — desde los cordones hasta la suela. Una JA 3 que no va a tener nadie más.
-          </p>
-          <a class="novedad-btn" href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hola! Consulto por la JA 3 By You') %>" target="_blank" rel="noopener">
-            Consultar por WhatsApp
-          </a>
-        </div>
-      </article>
-
-      <article class="novedad-card novedad-light">
-        <div class="novedad-img-wrap">
-          <img loading="lazy" src="/assets/sabrina3byyou.webp" alt="Nike Sabrina 3 By You">
-        </div>
-        <div class="novedad-body">
-          <p class="novedad-label">Nike By You</p>
-          <h3 class="novedad-name">Sabrina 3 By You</h3>
-          <p class="novedad-desc">
-            La firma de Sabrina Ionescu, personalizable de punta a punta. Combiná la base, el Swoosh y los detalles a tu gusto. Hecha para la cancha, diseñada por vos.
-          </p>
-          <a class="novedad-btn" href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hola! Consulto por la Sabrina 3 By You') %>" target="_blank" rel="noopener">
-            Consultar por WhatsApp
-          </a>
-        </div>
-      </article>
+      </div>
     </section>
 
-    <%- include ('partials/footer') %>
+    <section class="home-section perks">
+      <div class="perk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2.2 2.2L15.5 10" /></svg>
+        <p><strong>Autenticidad garantizada</strong>Compradas en retailers oficiales de USA</p>
+      </div>
+      <div class="perk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3.5 3.5v3h-7.5" /><circle cx="7" cy="17.5" r="2" /><circle cx="17" cy="17.5" r="2" /></svg>
+        <p><strong>Envío a todo el país</strong>Con seguimiento y embalaje protegido</p>
+      </div>
+      <div class="perk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 4v-4H4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
+        <p><strong>Asesoría personalizada</strong>Te ayudamos a elegir talle y modelo</p>
+      </div>
+    </section>
 
+    <section class="brands">
+      <div class="home-section">
+        <div class="section-head"><h2>Buscá por marca</h2></div>
+        <div class="brands-grid">
+          <a href="/zapatillas-encargue?categoryId=1&marca=nike"><img loading="lazy" class="logo-nike" src="/assets/nike-logo.webp" alt="Nike"></a>
+          <a href="/zapatillas-encargue?categoryId=1&marca=way%20of%20wade">Way of Wade</a>
+          <a href="/zapatillas-encargue?categoryId=1&marca=anta"><img loading="lazy" class="logo-anta" src="/assets/anta-logo.png" alt="Anta"></a>
+          <a href="/zapatillas-encargue?categoryId=1&marca=puma"><img loading="lazy" class="logo-puma" src="/assets/puma-logo.png" alt="Puma"></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <%- include ('partials/footer') %>
 </body>
 </html>

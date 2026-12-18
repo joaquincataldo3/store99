@@ -1,54 +1,49 @@
 .footer {
-  box-shadow: 0 -5px 10px rgba(0,0,0,0.1);
-  padding: 1.5rem;
-  text-align: center;
-  font-size: 0.9rem;
-  color: #333;
   margin-top: 60px;
+  background: var(--navy);
+  color: #fff;
 }
 
-
-.cookies-section {
-  margin-top: 1rem;
-  font-size: 0.8rem;
-  color: #666;
+.footer * {
+  font-family: "Ubuntu", sans-serif;
 }
 
-.social-links {
-  margin: 1rem 0;
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 16px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px 48px;
+  font-size: 16px;
+  line-height: 1.55;
 }
 
-.social-icon {
-  width: 32px;
-  height: 32px;
-  transition: transform 0.2s ease;
+.footer strong {
+  display: block;
+  font-size: 18px;
 }
 
-.social-icon:hover {
-  transform: scale(1.1);
+.footer-links {
+  display: flex;
+  gap: 28px;
 }
 
-.p-copy {
-    margin-top: 10px;
+.footer-links a {
+  padding: 10px 0;
+  color: #fff;
+  text-underline-offset: 4px;
 }
 
-.p-copy:first-child {
-    margin-top: 0;
+.footer-cookies {
+  flex: 1 1 100%;
+  font-size: 14px;
+  color: #c9d2ea;
 }
 
-
-
-
-@media (max-width: 600px) {
-  .footer {
-    font-size: 0.85rem;
-    padding: 1rem;
-    margin-top: 40px;
+@media (min-width: 1024px) {
+  .footer-inner {
+    padding: 40px 48px;
   }
-
-  .social-icon {
-    width: 28px;
-    height: 28px;
-  }
 }
-

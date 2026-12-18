@@ -1,4 +1,7 @@
 import db from "../database/models/index.js";
+import { getCloudinaryUrl } from "./cloudinary.js";
+import { formatName } from "./seo.js";
+
 const { Model, ModelCategory, Brand, File, Category, Stock} = db;
 
 export const findAllModelsByCategory = async (categoryId) => {
@@ -112,10 +115,10 @@ export const deleteModelById = async (shoeId) => {
     }
 }
 
-export const findLatest = async () => {
+export const findLatest = async (limit = 3) => {
     try {
     const shoes = await Model.findAll({
-      limit: 3,
+      limit,
       order: [['id', 'DESC']], // usa el autoincremental para simular "últimos"
       include: [
         { association: 'brand' },
@@ -126,8 +129,20 @@ export const findLatest = async () => {
     });
     return shoes;
   } catch (error) {
-    console.log('error finding last 3 models');
+    console.log('error finding latest models');
     console.log(error);
     return [];
   }
+}
+
+// Datos que necesita una tarjeta del inicio
+export const getModelCard = (model) => {
+  const file = model.files?.find(f => f.main_file) || model.files?.[0];
+  return {
+    id: model.id,
+    name: formatName(model.name),
+    color: formatName(model.color).replace(/\s*\/\s*/g, ' / '),
+    inStock: model.stocks?.length > 0,
+    image: file && getCloudinaryUrl(file.regular_filename, { thumb: true })
+  };
 }

@@ -171,7 +171,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         loader.style.display = 'none';
 
         renderFilters(allModels);
-        renderCards(allModels);
+
+        // Llega con la marca ya elegida desde el inicio (?marca=nike)
+        const brandParam = params.get('marca')?.toLowerCase();
+        const brand = allModels.find(m => m.brand?.name.toLowerCase() === brandParam)?.brand;
+        const brandBtn = brand && document.querySelector(`.filter-btn[data-brand-id="${brand.id}"]`);
+        if (brandBtn) brandBtn.click();
+        else renderCards(allModels);
     } catch (err) {
         console.log(err);
         loader.style.display = 'none';

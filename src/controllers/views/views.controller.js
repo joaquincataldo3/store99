@@ -1,4 +1,4 @@
-import { findModelById } from "../../helpers/model.js";
+import { findLatest, findModelById, getModelCard } from "../../helpers/model.js";
 import { getFilesFromDbByShoeId } from "../../helpers/file.js";
 import { getCloudinaryUrl } from "../../helpers/cloudinary.js";
 import { checkIfLogged } from "../../helpers/auth.js";
@@ -12,8 +12,9 @@ const PDF_PATH = path.resolve(__dirname, "../../../public/files/forma-comprar.pd
 
 
 const controller = {
-    home: (req, res) => {
-        return res.render('home', { meta: pagesMeta.home });
+    home: async (req, res) => {
+        const latest = await findLatest(8);
+        return res.render('home', { meta: pagesMeta.home, latest: latest.map(getModelCard) });
     },
     signIn: (req, res) => {
         return res.render('sign-in');
@@ -25,6 +26,9 @@ const controller = {
         return res.render('create-model')
     },
     modelsList: (req, res) => {
+        if (!['1', '2'].includes(req.query.categoryId)) {
+            return res.redirect('/zapatillas-encargue?categoryId=1');
+        }
         return res.render('models-list', {
             meta: req.query.categoryId === '2' ? pagesMeta.kidsOrders : pagesMeta.adultOrders
         })

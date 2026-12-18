@@ -5,7 +5,7 @@ const ACRONYMS = new Set(['ja', 'kd', 'mb', 'dlo', 'se', 'lx', 'pe', 'em', 'st',
 
 const ROMAN_NUMERAL = /^(?=[ivx]{2,}$)x{0,3}(ix|iv|v?i{0,3})$/; // IX, XXIV
 
-const formatName = (text) =>
+export const formatName = (text) =>
     text.toLowerCase().replace(/[\p{L}\d]+/gu, (word, offset, full) => {
         const isAfterApostrophe = /['’´]/.test(full[offset - 1] || '');
         if (word.length === 1 && isAfterApostrophe) return word; // women's
@@ -26,12 +26,12 @@ export const pagesMeta = {
     },
     adultOrders: {
         title: 'Encargue - Store99',
-        description: 'Encargá zapatillas de básquet originales para adultos desde EEUU. Demora de 25 a 30 días y envíos a todo el país.',
+        description: 'Encargá zapatillas de básquet originales para adultos desde EEUU. Demora de 20 a 30 días y envíos a todo el país.',
         path: '/zapatillas-encargue?categoryId=1'
     },
     kidsOrders: {
         title: 'Encargue - Store99',
-        description: 'Encargá zapatillas de básquet originales para niños desde EEUU. Demora de 25 a 30 días y envíos a todo el país.',
+        description: 'Encargá zapatillas de básquet originales para niños desde EEUU. Demora de 20 a 30 días y envíos a todo el país.',
         path: '/zapatillas-encargue?categoryId=2'
     },
     about: {
@@ -49,7 +49,7 @@ export const getModelMeta = (model, files) => {
 
     const availability = [
         model.stocks?.length > 0 && 'Entrega inmediata.',
-        model.available_for_order && 'Por encargue, demora de 25 a 30 días.'
+        model.available_for_order && 'Por encargue, demora de 20 a 30 días.'
     ].filter(Boolean).join(' ');
 
     const mainFile = files.find(file => file.main_file) || files[0];

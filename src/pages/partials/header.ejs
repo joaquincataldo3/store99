@@ -1,46 +1,23 @@
-<header>
-  <nav class="navbar">
-    <div class="logo">
-      <img src="/assets/logo.png" alt="">
-    </div>
+<header class="site-header">
+  <div class="header-bar">
+    <button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path class="icon-open" d="M3 6h18M3 12h18M3 18h18" />
+        <path class="icon-close" d="M5 5l14 14M19 5L5 19" />
+      </svg>
+    </button>
 
-    <!-- Burger Menu Icon (mobile only) -->
-    <div class="burger" id="burger">
-      <i class='bx bx-menu'></i>
-    </div>
+    <a class="header-logo" href="/"><img src="/assets/logo.png" width="221" height="95" alt="Store99, ir al inicio"></a>
 
-    <!-- Menú desktop -->
-    <ul class="nav-links-desktop">
-      <li><a href="/zapatillas-stock">Zapatillas en stock</a></li>
+    <nav class="main-nav" id="mainNav" aria-label="Principal">
+      <a href="/zapatillas-stock">Stock</a>
+      <a href="/zapatillas-encargue?categoryId=1">Encargue adulto</a>
+      <a href="/zapatillas-encargue?categoryId=2">Encargue niño</a>
+      <a href="/quienes-somos">Quiénes somos</a>
+    </nav>
 
-      <li class="has-submenu">
-        
-        <span href="/zapatillas-encargue">Zapatillas por encargue</span>
-        
-        <ul class="submenu">
-          <li><a href="/zapatillas-encargue?categoryId=2">Niño</a></li>
-          <li><a href="/zapatillas-encargue?categoryId=1">Adulto</a></li>
-        </ul>
-      </li>
-      <li><a href="/quienes-somos">Quiénes somos</a></li>
-    </ul>
-
-    <!-- Menú mobile -->
-    <ul class="nav-links-mobile" id="mobileMenu">
-      <li class="close-btn" id="closeBtn"><i class='bx bx-x'></i></li>
-      <li><a class="nav-link" href="/zapatillas-stock">Zapatillas en stock</a></li>
-
-      <li class="has-submenu-mobile">
-        <div class="link-arrow-container">
-          <span class="nav-link">Zapatillas por encargue</span>
-          <i class='bx  bx-caret-right'  ></i> 
-        </div>
-        <ul class="submenu-mobile">
-          <li><a href="/zapatillas-encargue?categoryId=2" class="mobile-submenu-link">Niño</a></li>
-          <li><a href="/zapatillas-encargue?categoryId=1" class="mobile-submenu-link">Adulto</a></li>
-        </ul>
-      </li>
-      <li><a class="nav-link" href="/quienes-somos">Quiénes somos</a></li>
-    </ul>
-  </nav>
+    <a class="header-wa" href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hola! Quería hacer una consulta') %>" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+      <%- include('wa-icon') %><span>WhatsApp</span>
+    </a>
+  </div>
 </header>
