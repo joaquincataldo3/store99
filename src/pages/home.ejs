@@ -39,7 +39,6 @@
         <a class="shoe" href="/modelo/<%= shoe.id %>">
           <span class="shoe-photo">
             <% if (shoe.image) { %><img loading="lazy" src="<%= shoe.image %>" alt=""><% } %>
-            <span class="badge <%= shoe.inStock ? 'badge--stock' : '' %>"><%= shoe.inStock ? 'En stock' : 'Por encargue' %></span>
           </span>
           <span class="shoe-name"><%= shoe.name %></span>
           <span class="shoe-color"><%= shoe.color %></span>

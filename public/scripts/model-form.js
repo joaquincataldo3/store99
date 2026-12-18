@@ -1,8 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('images');
   const previewContainer = document.getElementById('preview-container');
-  const mainFileInput = document.getElementById('main_file_input');
+  const currentImages = document.getElementById('current-images');
   const form = document.getElementById('model-form');
+
+  // Con modelId el formulario edita; sin modelId, crea
+  const modelId = form.dataset.modelId;
+  let mainFile = ''; // "file:<id>" si ya estaba cargada o "new:<índice>" si se sube ahora
+  const removedFileIds = new Set();
 
   const brandSelect = document.getElementById('brand');
   const brandSpinner = document.getElementById('brand-spinner');
@@ -19,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const errorMessagesByStatus = {
     400: 'Revisá los datos del formulario: hay un campo inválido.',
+    401: 'Se venció la sesión. Volvé a iniciar sesión.',
     409: 'Ya existe un modelo con ese nombre y color.',
   };
 
@@ -41,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
         label.appendChild(span);
         sizesContainer.appendChild(label);
       });
+      return true;
     } catch (err) {
       sizesContainer.innerHTML = '<p class="loading-msg">Error al cargar talles.</p>';
     }
@@ -70,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         brandSelect.appendChild(option);
       });
       brandSelect.disabled = false;
+      return true;
     } catch (err) {
       brandSelect.innerHTML = '<option>Error al cargar marcas</option>';
       console.error('Error cargando marcas:', err);
@@ -78,38 +86,103 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  loadBrands();
+  const selectMain = (wrapper, value) => {
+    mainFile = value;
+    document.querySelectorAll('.preview-image-wrapper').forEach(w => w.classList.remove('selected'));
+    wrapper.classList.add('selected');
+    wrapper.querySelector('input').checked = true;
+  };
+
+  const clearMain = () => {
+    mainFile = '';
+    document.querySelectorAll('.preview-image-wrapper').forEach(w => {
+      w.classList.remove('selected');
+      w.querySelector('input').checked = false;
+    });
+  };
+
+  const createPreview = (src, value) => {
+    const wrapper = document.createElement('div');
+    wrapper.classList.add('preview-image-wrapper');
+
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'main_file_choice';
+    radio.setAttribute('aria-label', 'Usar como imagen principal');
+    radio.addEventListener('change', () => selectMain(wrapper, value));
+
+    wrapper.append(radio, img);
+    return wrapper;
+  };
+
+  function renderCurrentImages(files) {
+    files.forEach(file => {
+      const value = `file:${file.id}`;
+      const wrapper = createPreview(file.key, value);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.classList.add('remove-image');
+      removeBtn.textContent = 'Quitar';
+      removeBtn.addEventListener('click', () => {
+        const isRemoved = wrapper.classList.toggle('removed');
+        removeBtn.textContent = isRemoved ? 'Deshacer' : 'Quitar';
+        if (isRemoved) removedFileIds.add(file.id);
+        else removedFileIds.delete(file.id);
+        if (isRemoved && mainFile === value) clearMain();
+      });
+      wrapper.appendChild(removeBtn);
+
+      currentImages.appendChild(wrapper);
+      if (file.main_file) selectMain(wrapper, value);
+    });
+  }
+
+  const checkValues = (container, name, ids) => {
+    container.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+      inp.checked = ids.includes(Number(inp.value));
+    });
+  };
+
+  async function loadModel() {
+    submitButton.disabled = true;
+    try {
+      const [res, ...listsLoaded] = await Promise.all([
+        fetch(`/api/model/${modelId}`),
+        loadBrands(),
+        loadCategories(),
+        loadSizes()
+      ]);
+      const { ok, data } = await res.json();
+      // Con una lista a medio cargar, guardar borraría datos del modelo
+      if (!ok || listsLoaded.includes(undefined)) throw new Error('incomplete data');
+
+      document.getElementById('name').value = data.name;
+      document.getElementById('color').value = data.color;
+      brandSelect.value = data.brand_id;
+      checkEncargue.checked = Boolean(data.available_for_order);
+      checkStock.checked = data.stocks.length > 0;
+      sizesGroup.style.display = checkStock.checked ? 'block' : 'none';
+      checkValues(categoriesContainer, 'categories', data.categories.map(c => c.id));
+      checkValues(sizesContainer, 'sizeIds', data.stocks.map(s => s.id));
+      renderCurrentImages(data.files);
+      submitButton.disabled = false;
+    } catch (err) {
+      console.error('Error cargando el modelo:', err);
+      alert('No se pudo cargar el modelo. Recargá la página.');
+    }
+  }
 
   // Mostrar previews
   input.addEventListener('change', () => {
     previewContainer.innerHTML = '';
-    mainFileInput.value = '';
+    if (mainFile.startsWith('new:')) clearMain();
     [...input.files].forEach((file, index) => {
-      const ext = file.name.split('.').pop().toLowerCase();
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const wrapper = document.createElement('div');
-        wrapper.classList.add('preview-image-wrapper');
-
-        const img = document.createElement('img');
-        img.src = e.target.result;
-
-        const radio = document.createElement('input');
-        radio.type = 'radio';
-        radio.name = 'main_file_choice';
-        radio.value = index;
-
-        radio.addEventListener('change', () => {
-          mainFileInput.value = index;
-          document.querySelectorAll('.preview-image-wrapper').forEach(w => w.classList.remove('selected'));
-          wrapper.classList.add('selected');
-        });
-
-        wrapper.appendChild(radio);
-        wrapper.appendChild(img);
-        previewContainer.appendChild(wrapper);
-      };
-      reader.readAsDataURL(file);
+      previewContainer.appendChild(createPreview(URL.createObjectURL(file), `new:${index}`));
     });
   });
 
@@ -126,7 +199,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const name = document.getElementById('name').value.trim();
   const color = document.getElementById('color').value.trim();
   const files = input.files;
-  const mainFileIndex = parseInt(mainFileInput.value);
 
   let hasErrors = false;
 
@@ -151,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hasErrors = true;
   }
 
-  if (!checkEncargue.checked && !checkStock.checked) {
+  if (!modelId && !checkEncargue.checked && !checkStock.checked) {
     alert('Debés seleccionar al menos una disponibilidad (por encargue o en stock).');
     hasErrors = true;
   }
@@ -164,8 +236,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (files.length === 0) {
-    alert('Debés subir al menos una imagen.');
+  const keptImages = currentImages.querySelectorAll('.preview-image-wrapper:not(.removed)').length;
+  if (files.length + keptImages === 0) {
+    alert('El modelo debe tener al menos una imagen.');
     hasErrors = true;
   } else {
     for (const file of files) {
@@ -178,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (isNaN(mainFileIndex)) {
+  if (!mainFile) {
     alert('Debés seleccionar una imagen principal.');
     hasErrors = true;
   }
@@ -188,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // El backend arma el nombre del archivo a partir de name/color/índice,
   // acá solo hace falta indicar cuál es la imagen principal.
   const uploadedFiles = [...files].map((file, index) => ({
-    main_file: index === mainFileIndex
+    main_file: mainFile === `new:${index}`
   }));
 
   // Crear FormData
@@ -196,7 +269,12 @@ document.addEventListener('DOMContentLoaded', () => {
   formData.append('brandId', brand_id);
   formData.append('name', name);
   formData.append('color', color);
-  formData.append('filesMetadata', JSON.stringify(uploadedFiles));
+  if (modelId) {
+    formData.append('mainFile', mainFile);
+    removedFileIds.forEach(id => formData.append('removedFileIds[]', id));
+  } else {
+    formData.append('filesMetadata', JSON.stringify(uploadedFiles));
+  }
   formData.append('available_for_order', checkEncargue.checked ? '1' : '0');
   selectedCategories.forEach(cb => {
     formData.append('categories[]', cb.value);
@@ -216,21 +294,22 @@ document.addEventListener('DOMContentLoaded', () => {
   submitSpinner.style.display = 'block';
 
   try {
-    const res = await fetch('/api/model', {
-      method: 'POST',
+    const res = await fetch(modelId ? `/api/model/${modelId}` : '/api/model', {
+      method: modelId ? 'PUT' : 'POST',
       body: formData
     });
 
     const result = await res.json();
 
     if (!res.ok) {
-      const friendlyMsg = errorMessagesByStatus[res.status] || result.msg || 'Ocurrió un error al crear el modelo. Probá de nuevo.';
+      const friendlyMsg = errorMessagesByStatus[res.status] || 'Ocurrió un error al guardar el modelo. Probá de nuevo.';
       alert(friendlyMsg);
       return;
     }
 
-    alert('Modelo creado con éxito.');
-    window.location.reload();
+    alert(modelId ? 'Cambios guardados.' : 'Modelo creado con éxito.');
+    if (modelId) window.location.href = `/modelo/${modelId}`;
+    else window.location.reload();
     return;
   } catch (err) {
     console.error(err);
@@ -262,6 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
           label.appendChild(document.createTextNode(category.name));
           categoriesContainer.appendChild(label);
         });
+        return true;
 
       } catch (err) {
         categoriesContainer.innerHTML = '<p class="error-msg">Error al cargar categorías.</p>';
@@ -269,5 +349,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-  loadCategories();
+  if (modelId) {
+    loadModel();
+  } else {
+    loadBrands();
+    loadCategories();
+  }
 });

@@ -13,7 +13,7 @@ const PDF_PATH = path.resolve(__dirname, "../../../public/files/forma-comprar.pd
 
 const controller = {
     home: async (req, res) => {
-        const latest = await findLatest(8);
+        const latest = await findLatest(4);
         return res.render('home', { meta: pagesMeta.home, latest: latest.map(getModelCard) });
     },
     signIn: (req, res) => {
@@ -23,7 +23,12 @@ const controller = {
         return res.render('register');
     },
     createModel: (req, res) => {
-        return res.render('create-model')
+        return res.render('model-form')
+    },
+    editModel: async (req, res) => {
+        const model = await findModelById(req.params.shoeId);
+        if (!model) return res.status(404).render('not-found');
+        return res.render('model-form', { modelId: model.id });
     },
     modelsList: (req, res) => {
         if (!['1', '2'].includes(req.query.categoryId)) {

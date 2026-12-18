@@ -2,7 +2,7 @@ import db from "../database/models/index.js";
 import { getCloudinaryUrl } from "./cloudinary.js";
 import { formatName } from "./seo.js";
 
-const { Model, ModelCategory, Brand, File, Category, Stock} = db;
+const { Model, ModelCategory, Brand, File, Category, Stock, Sequelize } = db;
 
 export const findAllModelsByCategory = async (categoryId) => {
   return await ModelCategory.findAll({
@@ -118,6 +118,13 @@ export const deleteModelById = async (shoeId) => {
 export const findLatest = async (limit = 3) => {
     try {
     const shoes = await Model.findAll({
+      // Sin encargue ni stock el modelo está oculto
+      where: {
+        [Sequelize.Op.or]: [
+          { available_for_order: 1 },
+          { id: { [Sequelize.Op.in]: Sequelize.literal(`(SELECT model_id FROM ${Stock.getTableName()})`) } }
+        ]
+      },
       limit,
       order: [['id', 'DESC']], // usa el autoincremental para simular "últimos"
       include: [
@@ -142,7 +149,6 @@ export const getModelCard = (model) => {
     id: model.id,
     name: formatName(model.name),
     color: formatName(model.color).replace(/\s*\/\s*/g, ' / '),
-    inStock: model.stocks?.length > 0,
     image: file && getCloudinaryUrl(file.regular_filename, { thumb: true })
   };
 }

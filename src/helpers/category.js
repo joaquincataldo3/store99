@@ -21,3 +21,11 @@ export const insertCategoriesWithModelId = async (categories, modelId, options =
         return false;
     }
 }
+
+export const syncCategories = async (modelId, categoryIds, { transaction }) => {
+    await ModelCategory.destroy({ where: { model_id: modelId }, transaction });
+    await ModelCategory.bulkCreate(
+        [...new Set(categoryIds)].map(categoryId => ({ model_id: modelId, category_id: categoryId })),
+        { transaction }
+    );
+}

@@ -1,10 +1,12 @@
-import { deleteFilesFromDbByShoeId, filterFiles, getFilesFromDbByShoeId, handleModelFiles, insertFilesInDb } from "../../helpers/file.js";
+import { deleteFilesFromDbByShoeId, filterFiles, filterUnusedFiles, getFilesFromDbByShoeId, handleModelFiles, insertFilesInDb, updateModelFiles } from "../../helpers/file.js";
 import { deleteModelById, findAllModelsByCategory, findLatest, findModelById, findModelByNameAndColor, insertModelInDb } from "../../helpers/model.js";
 import { findBrandById } from "../../helpers/brand.js";
 import { deleteFilesFromCloudinary, getCloudinaryUrl } from "../../helpers/cloudinary.js";
-import { insertCategoriesWithModelId } from "../../helpers/category.js";
+import { insertCategoriesWithModelId, syncCategories } from "../../helpers/category.js";
 import { syncStockSizes } from "../../helpers/stock.js";
 import db from "../../database/models/index.js";
+
+const toIds = (value) => [value ?? []].flat().map(Number);
 
 const controller = {
     getAll: async (req, res) => {
@@ -90,6 +92,7 @@ const controller = {
                     : null;
 
                 return {
+                id: file.id,
                 key: regularUrl,
                 thumb: thumbUrl,
                 main_file: file.main_file
@@ -226,6 +229,86 @@ const controller = {
         }
         
     },
+    update: async (req, res) => {
+        const fail = (status, msg) => res.status(status).json({ ok: false, msg });
+        try {
+            const model = await findModelById(req.params.shoeId);
+            if (model === undefined) return fail(400, 'invalid model id');
+            if (model === null) return fail(404, 'shoe does not exist');
+
+            const body = req.body || {};
+            const name = String(body.name ?? '').trim().toLowerCase();
+            const color = String(body.color ?? '').trim().toLowerCase();
+            const availableForOrder = body.available_for_order === '1';
+            const categoryIds = toIds(body.categories);
+            const sizeIds = toIds(body.sizeIds);
+            const removedIds = toIds(body.removedFileIds);
+            // Imagen principal: "file:<id>" si ya estaba o "new:<índice>" si se sube ahora
+            const [, mainType, mainValue] = /^(file|new):(\d+)$/.exec(body.mainFile) || [];
+            const newFiles = req.files || [];
+
+            if (!name || !color) return fail(400, 'name and color are required');
+            if ([...categoryIds, ...sizeIds, ...removedIds].some(id => !Number.isInteger(id))) return fail(400, 'invalid ids');
+            if (availableForOrder && categoryIds.length === 0) return fail(400, 'category is required');
+
+            const currentFiles = await getFilesFromDbByShoeId(model.id);
+            if (!currentFiles) return fail(500, 'internal server error');
+            const removedFiles = currentFiles.filter(file => removedIds.includes(file.id));
+            const isMainValid = mainType === 'new'
+                ? Number(mainValue) < newFiles.length
+                : currentFiles.some(file => file.id === Number(mainValue) && !removedFiles.includes(file));
+            if (!isMainValid) return fail(400, 'main image is required');
+            if (await filterFiles(newFiles)) return fail(400, 'invalid extension files');
+
+            if (!await findBrandById(body.brandId)) return fail(400, "brand doesn't exist");
+            if (name !== model.name || color !== model.color) {
+                const sameModel = await findModelByNameAndColor(name, color);
+                if (sameModel === undefined) return fail(500, 'internal server error');
+                if (sameModel && sameModel.id !== model.id) return fail(409, 'shoe already exists');
+            }
+
+            // Igual que al crear: primero se suben las fotos y después se escribe en la DB
+            const metadata = newFiles.map((_, i) => ({ main_file: mainType === 'new' && i === Number(mainValue) }));
+            const uploadedFiles = await handleModelFiles(newFiles, metadata, { name, color });
+            if (uploadedFiles === undefined) return fail(500, 'internal server error');
+
+            try {
+                await db.sequelize.transaction(async transaction => {
+                    await model.update({
+                        name,
+                        color,
+                        brand_id: Number(body.brandId),
+                        available_for_order: availableForOrder ? 1 : 0
+                    }, { transaction });
+                    await syncCategories(model.id, categoryIds, { transaction });
+                    await syncStockSizes(model.id, sizeIds, { transaction });
+                    await updateModelFiles(model.id, {
+                        removedIds: removedFiles.map(file => file.id),
+                        mainFileId: mainType === 'file' ? Number(mainValue) : null
+                    }, { transaction });
+                    if (!await insertFilesInDb(uploadedFiles, model.id, { transaction })) {
+                        throw new Error('failed to insert files');
+                    }
+                });
+            } catch (transactionError) {
+                await deleteFilesFromCloudinary(uploadedFiles);
+                throw transactionError;
+            }
+
+            // El modelo ya quedó guardado: si esto falla, solo sobra una imagen en Cloudinary
+            try {
+                await deleteFilesFromCloudinary(await filterUnusedFiles(removedFiles));
+            } catch (cleanupError) {
+                console.log('error cleaning removed images', cleanupError);
+            }
+
+            return res.status(200).json({ ok: true, msg: 'shoe updated successfully' });
+        } catch (error) {
+            console.log('error updating model');
+            console.log(error);
+            return fail(500, 'internal server error');
+        }
+    },
     delete: async (req, res) => {
         try {
             const {shoeId} = req.params;
@@ -236,7 +319,6 @@ const controller = {
                 });
             }
             const shoeExists = await findModelById(shoeId);
-            console.log(shoeExists)
             if(shoeExists === undefined){
                 return res.status(500).json({
                     ok: false,

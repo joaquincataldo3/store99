@@ -13,6 +13,7 @@ router.get('/zapatillas-stock',viewsController.modelsStock);
 
 router.get('/registro', checkUserAuth, viewsController.register);
 router.get('/crear-modelo', checkUserAuth, viewsController.createModel);
+router.get('/editar-modelo/:shoeId', checkUserAuth, viewsController.editModel);
 router.get('/editar-stock', checkUserAuth, viewsController.editStock);
 router.get('/subir-forma-comprar', checkUserAuth, viewsController.uploadFormaComprar);
 

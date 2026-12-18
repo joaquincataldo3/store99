@@ -1,6 +1,7 @@
 import { uploadFile } from "./cloudinary.js";
 import db from "../database/models/index.js";
 import sharp from "sharp";
+import { randomUUID } from "crypto";
 const { File } = db;
 
 const allowedFormats = ['jpeg', 'png', 'webp', 'avif', 'heif'];
@@ -10,10 +11,11 @@ const slugify = (str) => str.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').re
 // El public_id se arma solo con datos ya sanitizados (name/color/índice),
 // nunca con el nombre del archivo original: evita romperse con nombres de
 // producto que traen puntos, "+", paréntesis, etc.
+// El sufijo único evita pisar las fotos de otro modelo que tuvo el mismo nombre.
 export const handleModelFiles = async (files, frontendMetadata = [], { name, color }) => {
   try {
     const keys = [];
-    const baseSlug = `${slugify(name)}-${slugify(color)}`;
+    const baseSlug = `${slugify(name)}-${slugify(color)}-${randomUUID().slice(0, 8)}`;
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
@@ -25,7 +27,7 @@ export const handleModelFiles = async (files, frontendMetadata = [], { name, col
       keys.push({
         regular_filename: storedPublicId,
         thumb_filename: null,
-        main_file: meta.main_file,
+        main_file: Boolean(meta?.main_file),
       });
     }
 
@@ -91,5 +93,23 @@ export const deleteFilesFromDbByShoeId = async (shoeId) => {
     console.log('error');
     console.log(error);
     return false;
+  }
+};
+
+// Filas cuya imagen no usa ningún otro registro: solo esas se pueden borrar de Cloudinary
+export const filterUnusedFiles = async (files) => {
+  const usage = await Promise.all(files.map(file =>
+    File.count({ where: { regular_filename: file.regular_filename } })
+  ));
+  return files.filter((_, i) => usage[i] === 0);
+};
+
+export const updateModelFiles = async (modelId, { removedIds, mainFileId }, { transaction }) => {
+  if (removedIds.length > 0) {
+    await File.destroy({ where: { id: removedIds, model_id: modelId }, transaction });
+  }
+  await File.update({ main_file: false }, { where: { model_id: modelId }, transaction });
+  if (mainFileId) {
+    await File.update({ main_file: true }, { where: { id: mainFileId, model_id: modelId }, transaction });
   }
 };

@@ -165,7 +165,6 @@
 }
 
 .shoe-photo {
-  position: relative;
   display: block;
   aspect-ratio: 1;
   margin-bottom: 10px;
@@ -184,24 +183,6 @@
 
 .shoe:hover img {
   transform: scale(1.04);
-}
-
-.badge {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  padding: 4px 9px;
-  border-radius: 5px;
-  background: #fff;
-  color: var(--navy);
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 500;
-}
-
-.badge--stock {
-  background: var(--navy);
-  color: #fff;
 }
 
 .shoe-name {
@@ -424,12 +405,6 @@
 
   .shoe-photo {
     margin-bottom: 14px;
-  }
-
-  .badge {
-    left: 12px;
-    top: 12px;
-    font-size: 13px;
   }
 
   .shoe-name {

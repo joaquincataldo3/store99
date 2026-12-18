@@ -1,18 +1,18 @@
-<!DOCTYPE html>
+<% const modelId = locals.modelId; %><!DOCTYPE html>
 <html lang="es">
 
 <head>
     <%- include ('partials/head') %>
     <link rel="stylesheet" href="/css/model-form.css">
-    <script type="module" src="/scripts/create-model.js"></script>
+    <script type="module" src="/scripts/model-form.js"></script>
 </head>
 
 <body>
 
  <main>
     <div class="form-container">
-      <h1>Crear Modelo</h1>
-      <form id="model-form" action="/models/create" method="POST" enctype="multipart/form-data">
+      <h1><%= modelId ? 'Editar modelo' : 'Crear Modelo' %></h1>
+      <form id="model-form" data-model-id="<%= modelId || '' %>" method="POST" enctype="multipart/form-data" novalidate>
         
         <!-- Sección: Marca -->
         <div class="form-group">
@@ -56,6 +56,7 @@
               En stock
             </label>
           </div>
+          <% if (modelId) { %><small>Si no marcás ninguna, el modelo deja de aparecer en el inicio y en los listados.</small><% } %>
         </div>
 
         <div class="form-group" id="sizes-group" style="display:none">
@@ -66,22 +67,21 @@
         </div>
 
         <div class="form-group">
-          <label for="images">Imágenes</label>
-          <input type="file" id="images" name="images" accept="image/*" multiple required>
-          <small>Seleccioná una o más imágenes. Luego podrás elegir la principal.</small>
+          <label for="images"><%= modelId ? 'Agregar imágenes' : 'Imágenes' %></label>
+          <input type="file" id="images" name="images" accept="image/*" multiple>
+          <small><%= modelId ? 'Opcional. Las que ya están se mantienen, salvo las que quites abajo.' : 'Seleccioná una o más imágenes. Luego podrás elegir la principal.' %></small>
         </div>
 
         <div class="form-group">
           <label>Seleccioná la imagen principal:</label>
-          <div id="preview-container"></div>
+          <div id="current-images" class="preview-container"></div>
+          <div id="preview-container" class="preview-container"></div>
         </div>
-
-        <input type="hidden" name="main_file" id="main_file_input">
 
  
         <div class="form-group">
           <div class="submit-button-container">
-            <button type="submit" class="submit-button" id="submit-button">Crear modelo</button>
+            <button type="submit" class="submit-button" id="submit-button"><%= modelId ? 'Guardar cambios' : 'Crear modelo' %></button>
             <div class="spinner spinner-inline" id="submit-spinner"></div>
           </div>
         </div>
