@@ -34,13 +34,13 @@ export const deleteFilesFromCloudinary = async (files) => {
 
 const KNOWN_IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|avif|heif|gif)$/i;
 
-export const getCloudinaryUrl = (publicId, { thumb = false } = {}) => {
+export const getCloudinaryUrl = (publicId, { thumb = false, format = 'webp' } = {}) => {
   let normalizedId = publicId.replace(KNOWN_IMAGE_EXTENSIONS, '');
   if (!normalizedId.startsWith('store99/')) normalizedId = `store99/${normalizedId}`;
   return cloudinary.url(normalizedId, {
     width: thumb ? 600 : 1200,
     crop: 'scale',
-    format: 'webp',
+    format,
     quality: 'auto',
     secure: true,
   });

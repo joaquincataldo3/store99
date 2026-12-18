@@ -2,6 +2,7 @@ import { findModelById } from "../../helpers/model.js";
 import { getFilesFromDbByShoeId } from "../../helpers/file.js";
 import { getCloudinaryUrl } from "../../helpers/cloudinary.js";
 import { checkIfLogged } from "../../helpers/auth.js";
+import { getModelMeta, pagesMeta } from "../../helpers/seo.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -12,7 +13,7 @@ const PDF_PATH = path.resolve(__dirname, "../../../public/files/forma-comprar.pd
 
 const controller = {
     home: (req, res) => {
-        return res.render('home');
+        return res.render('home', { meta: pagesMeta.home });
     },
     signIn: (req, res) => {
         return res.render('sign-in');
@@ -24,7 +25,9 @@ const controller = {
         return res.render('create-model')
     },
     modelsList: (req, res) => {
-        return res.render('models-list')
+        return res.render('models-list', {
+            meta: req.query.categoryId === '2' ? pagesMeta.kidsOrders : pagesMeta.adultOrders
+        })
     },
     modelDetail: async (req, res) => {
         try {
@@ -53,7 +56,8 @@ const controller = {
                     ...dbModel.dataValues,
                     files: filesWithUrls
                 },
-                isLogged
+                isLogged,
+                meta: getModelMeta(dbModel, filesFromDb)
             });
         } catch (error) {
             console.log('Error al obtener el detalle del modelo:', error);
@@ -65,16 +69,18 @@ const controller = {
     },
     modelsStock: (req, res) => {
         const isLogged = checkIfLogged(req);
-        return res.render('model-stocks', {isLogged});
+        return res.render('model-stocks', {isLogged, meta: pagesMeta.stock});
     },
     formaComprar: (req, res) => {
+        // Solo se comparte por link directo: no debe aparecer en buscadores
+        res.set('X-Robots-Tag', 'noindex');
         return res.sendFile(PDF_PATH);
     },
     uploadFormaComprar: (req, res) => {
         return res.render('upload-forma-comprar');
     },
     quienesSomos: (req, res) => {
-        return res.render('quienes-somos');
+        return res.render('quienes-somos', { meta: pagesMeta.about });
     },
 }
 

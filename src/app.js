@@ -28,6 +28,7 @@ app.use(express.static("./public"));
 
 // Disponible en todas las vistas
 app.locals.whatsappNumber = process.env.WHATSAPP_NUMBER || "5491136331326";
+app.locals.siteUrl = "https://www.store99.com.ar";
 
 // Para capturar el body
 app.use(express.urlencoded({ extended: false }));

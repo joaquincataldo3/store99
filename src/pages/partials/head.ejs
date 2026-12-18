@@ -1,5 +1,20 @@
 <meta charset="UTF-8" />
-<title>Store99</title>
+<% const meta = locals.meta; %>
+<title><%= meta?.title || 'Store99' %></title>
+<% if (meta) { %>
+<meta name="description" content="<%= meta.description %>" />
+<link rel="canonical" href="<%= siteUrl + meta.path %>" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Store99" />
+<meta property="og:locale" content="es_AR" />
+<meta property="og:title" content="<%= meta.title %>" />
+<meta property="og:description" content="<%= meta.description %>" />
+<meta property="og:url" content="<%= siteUrl + meta.path %>" />
+<meta property="og:image" content="<%= meta.image || siteUrl + '/assets/banner1_mobile.jpg' %>" />
+<meta name="twitter:card" content="summary_large_image" />
+<% } else { %>
+<meta name="robots" content="noindex" />
+<% } %>
 <link rel="icon" type="image/png" href="/assets/favicon.png" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta
