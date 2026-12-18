@@ -115,7 +115,7 @@ const loadLatestModels = async () => {
       const mainImage = modelData.files?.find(f => f.thumb !== null)?.thumb;
 
       card.innerHTML = `
-        <img src="${mainImage}" alt="${modelData.name}">
+        <img loading="lazy" src="${mainImage}" alt="${modelData.name}">
         <div class="card-body">
           <div class="brand">${modelData.brand?.name || 'Sin marca'}</div>
           <div class="model">${modelData.name}</div>
@@ -159,9 +159,21 @@ function initBrandsSlider() {
   update();
 }
 
+// Arranca el slider recién cuando su carrusel es visible, para no descargar banners ocultos
+function initSliderWhenVisible(mediaQuery, options) {
+  const mql = window.matchMedia(mediaQuery);
+  const init = () => {
+    if (!mql.matches) return;
+    mql.removeEventListener('change', init);
+    initInfiniteSlider(options);
+  };
+  mql.addEventListener('change', init);
+  init();
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
-  initInfiniteSlider({ sliderId: 'heroSlidesMobile', dotsId: 'heroDotsMobile' });
-  initInfiniteSlider({ sliderId: 'heroSlides', dotsId: 'heroDots' });
+  initSliderWhenVisible('(max-width: 767.98px)', { sliderId: 'heroSlidesMobile', dotsId: 'heroDotsMobile' });
+  initSliderWhenVisible('(min-width: 768px)', { sliderId: 'heroSlides', dotsId: 'heroDots' });
   initBrandsSlider();
   await loadLatestModels();
 });

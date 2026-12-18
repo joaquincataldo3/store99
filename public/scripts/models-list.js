@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const mainImage = modelData.files?.find(f => f.thumb !== null)?.thumb;
 
             card.innerHTML = `
-                <img src="${mainImage}" alt="${modelData.name}">
+                <img loading="lazy" src="${mainImage}" alt="${modelData.name}">
                 <div class="card-body">
                     <div class="brand">${modelData.brand?.name || 'Sin marca'}</div>
                     <div class="model">${modelData.name}</div>

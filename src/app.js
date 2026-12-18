@@ -24,6 +24,8 @@ const __dirname = path.dirname(__filename);
 
 app.set("view engine", "ejs");
 app.set("views", path.resolve(__dirname, "./pages"));
+// Imágenes y fuentes se guardan 7 días en el navegador: al cambiar una, usar otro nombre de archivo
+app.use("/assets", express.static("./public/assets", { maxAge: "7d" }));
 app.use(express.static("./public"));
 
 // Disponible en todas las vistas

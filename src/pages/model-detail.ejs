@@ -15,7 +15,7 @@
           <div class="mobile-slider" id="mobileSlider" aria-live="polite">
             <% model.files.forEach((file, index) => { %>
               <div class="mobile-slide" role="group" aria-roledescription="slide" aria-label="<%= index + 1 %> de <%= model.files.length %>">
-                <img src="<%= file.key %>" alt="Imagen <%= index + 1 %>">
+                <img src="<%= file.key %>" alt="Imagen <%= index + 1 %>" loading="<%= index === 0 ? 'eager' : 'lazy' %>">
               </div>
             <% }) %>
           </div>
@@ -61,7 +61,7 @@
           <li><i class='bx bx-square'></i> Consultar otros talles por encargue</li>
           <li><i class='bx bx-square'></i> Distintas formas de pago</li>
           <li><i class='bx bx-square'></i> Envíos a todo el país</li>
-          <li><i class='bx bx-square'></i> Chequeá las reviews <a href="https://weartesters.com/" target="_blank" rel="noopener"><img class="wear" src="/assets/wear.png" alt="Wear Testers"></a></li>
+          <li><i class='bx bx-square'></i> Chequeá las reviews <a href="https://weartesters.com/" target="_blank" rel="noopener"><img class="wear" src="/assets/wear.webp" alt="Wear Testers"></a></li>
         </ul>
 
         <a class="whatsapp-btn" target="_blank" rel="noopener"

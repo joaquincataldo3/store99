@@ -1,13 +1,15 @@
 import { getCloudinaryUrl } from "./cloudinary.js";
 
 // Siglas que van en mayúscula aunque no tengan números
-const ACRONYMS = new Set(['ja', 'kd', 'mb', 'dlo', 'se', 'lx', 'pe', 'em', 'st', 'wnba', 'asw', 'ix', 'xxiii']);
+const ACRONYMS = new Set(['ja', 'kd', 'mb', 'dlo', 'se', 'lx', 'pe', 'em', 'st', 'wnba', 'asw']);
+
+const ROMAN_NUMERAL = /^(?=[ivx]{2,}$)x{0,3}(ix|iv|v?i{0,3})$/; // IX, XXIV
 
 const formatName = (text) =>
     text.toLowerCase().replace(/[\p{L}\d]+/gu, (word, offset, full) => {
         const isAfterApostrophe = /['’´]/.test(full[offset - 1] || '');
         if (word.length === 1 && isAfterApostrophe) return word; // women's
-        if (ACRONYMS.has(word) || /^\p{L}+\d+$/u.test(word)) return word.toUpperCase(); // JA, KD19
+        if (ACRONYMS.has(word) || ROMAN_NUMERAL.test(word) || /^\p{L}+\d+$/u.test(word)) return word.toUpperCase(); // JA, KD19
         return word.charAt(0).toUpperCase() + word.slice(1);
     }).replace('Lebron', 'LeBron');
 

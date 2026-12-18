@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         .join('');
 
       card.innerHTML = `
-        <img src="${mainImage}" alt="${model.name}">
+        <img loading="lazy" src="${mainImage}" alt="${model.name}">
         <div class="card-body">
           <div class="brand">${model.brand?.name || 'Sin marca'}</div>
           <div class="model">${model.name}</div>

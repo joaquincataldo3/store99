@@ -15,10 +15,14 @@
 <div class="carousel carousel--mobile" id="heroCarouselMobile" aria-roledescription="carousel" aria-label="Destacados">
   <div class="slides" id="heroSlidesMobile" aria-live="polite">
     <div class="slide" role="group" aria-label="Slide 1 de 2">
-      <img src="/assets/banner1_mobile.jpg" alt="Zapatillas exclusivas Nike" loading="eager" />
+      <picture>
+        <!-- En escritorio este carrusel está oculto: no descarga el banner -->
+        <source media="(min-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+        <img src="/assets/banner1_mobile.jpg" alt="Zapatillas exclusivas Nike" loading="eager" fetchpriority="high" />
+      </picture>
     </div>
     <div class="slide" role="group" aria-label="Slide 2 de 2">
-      <img src="/assets/img-2-slider.png" alt="Adidas Harden Vol. 8" loading="lazy" />
+      <img src="/assets/img-2-slider.webp" alt="Adidas Harden Vol. 8" loading="lazy" />
     </div>
   </div>
   <div class="dots" id="heroDotsMobile" aria-hidden="false"></div>
@@ -28,13 +32,17 @@
 <div class="carousel carousel--desktop" id="heroCarousel" aria-roledescription="carousel" aria-label="Destacados">
   <div class="slides" id="heroSlides" aria-live="polite">
     <div class="slide" role="group" aria-label="Slide 1 de 3">
-      <img src="/assets/banner1.png" alt="Zapatillas exclusivas Nike" loading="eager" />
+      <picture>
+        <!-- En celular este carrusel está oculto: no descarga el banner -->
+        <source media="(max-width: 767.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+        <img src="/assets/banner1.webp" alt="Zapatillas exclusivas Nike" loading="eager" fetchpriority="high" />
+      </picture>
     </div>
     <div class="slide" role="group" aria-label="Slide 2 de 3">
-      <img src="/assets/banner2.png" alt="Adidas Harden Vol. 8" loading="lazy" />
+      <img src="/assets/banner2.webp" alt="Adidas Harden Vol. 8" loading="lazy" />
     </div>
     <div class="slide" role="group" aria-label="Slide 3 de 3">
-      <img src="/assets/banner3.png" alt="Li-Ning Way of Wade 11" loading="lazy" />
+      <img src="/assets/banner3.webp" alt="Li-Ning Way of Wade 11" loading="lazy" />
     </div>
   </div>
   <div class="dots" id="heroDots" aria-hidden="false"></div>
@@ -70,9 +78,9 @@
       </button>
       <div class="brands-viewport">
         <div class="brands-track" id="brandsTrack">
-          <div class="brand-item"><img src="/assets/nike-logo.png" alt="Nike"></div>
-          <div class="brand-item"><img src="/assets/adidas-logo.png" alt="Adidas"></div>
-          <div class="brand-item"><img src="/assets/under-armour-logo.png" alt="Under Armour"></div>
+          <div class="brand-item"><img src="/assets/nike-logo.webp" alt="Nike"></div>
+          <div class="brand-item"><img src="/assets/adidas-logo.webp" alt="Adidas"></div>
+          <div class="brand-item"><img src="/assets/under-armour-logo.webp" alt="Under Armour"></div>
           <div class="brand-item"><img src="/assets/puma-logo.png" alt="Puma"></div>
           <div class="brand-item"><img src="/assets/anta-logo.png" alt="Anta"></div>
           <div class="brand-item"><img src="/assets/lining-logo.png" alt="Li-Ning"></div>
@@ -92,7 +100,7 @@
 
       <article class="novedad-card novedad-dark">
         <div class="novedad-img-wrap">
-          <img src="/assets/ja3byyou.png" alt="Nike JA 3 By You">
+          <img loading="lazy" src="/assets/ja3byyou.webp" alt="Nike JA 3 By You">
         </div>
         <div class="novedad-body">
           <p class="novedad-label">Nike By You</p>
@@ -108,7 +116,7 @@
 
       <article class="novedad-card novedad-light">
         <div class="novedad-img-wrap">
-          <img src="/assets/sabrina3byyou.png" alt="Nike Sabrina 3 By You">
+          <img loading="lazy" src="/assets/sabrina3byyou.webp" alt="Nike Sabrina 3 By You">
         </div>
         <div class="novedad-body">
           <p class="novedad-label">Nike By You</p>
