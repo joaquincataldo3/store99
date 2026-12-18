@@ -53,8 +53,7 @@ const controller = {
                     ...dbModel.dataValues,
                     files: filesWithUrls
                 },
-                isLogged,
-                whatsappNumber: process.env.WHATSAPP_NUMBER
+                isLogged
             });
         } catch (error) {
             console.log('Error al obtener el detalle del modelo:', error);

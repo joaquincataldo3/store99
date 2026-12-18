@@ -26,6 +26,9 @@ app.set("view engine", "ejs");
 app.set("views", path.resolve(__dirname, "./pages"));
 app.use(express.static("./public"));
 
+// Disponible en todas las vistas
+app.locals.whatsappNumber = process.env.WHATSAPP_NUMBER || "5491136331326";
+
 // Para capturar el body
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
