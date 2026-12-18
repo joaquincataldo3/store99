@@ -4,6 +4,9 @@ import { validationResult } from 'express-validator';
 import jwt from 'jsonwebtoken'
 import bcrypt from "bcryptjs";
 
+// Se compara igual cuando el email no existe, para que la demora no lo delate
+const DUMMY_HASH = bcrypt.hashSync('sin-usuario', 10);
+
 const controller = {
     register: async (req, res) => {
         try {
@@ -58,49 +61,40 @@ const controller = {
             });
             } catch (error) {
                 console.log(`error in register`);
-                console.log(error);
+                console.log(error.message);
                 return res.status(500).json({ 
                     ok: false,
-                    msg: error.message 
+                    msg: 'internal server error'
                 });
             }
     },
     signIn: async (req, res) => {
         try {
-            const {email, password} = req.body;
+            const {email, password} = req.body || {};
 
-            if(!email || !password){
+            if(typeof email !== 'string' || typeof password !== 'string' || !email || !password){
                 return res.status(400).json({
                     ok: false,
-                    msg: 'email or password not provided'
+                    msg: 'Completá email y contraseña'
                 })
             }
 
             const sanitizedEmail = email.toLowerCase();
             const userExists = await findByEmail(sanitizedEmail);
-            console.log('user exists')
-            console.log(userExists)
             if(userExists === undefined){
                 return res.status(500).json({
                     ok: false,
-                    msg: 'internal server error'
-                })
-            }
-
-            if(!userExists){
-                return res.status(404).json({
-                    ok: false,
-                    msg: 'invalid credentials'
+                    msg: 'Error interno, probá de nuevo'
                 })
             }
 
             const user = userExists;
 
-            const isValidPassword = bcrypt.compareSync(password, user.password);
-            if(!isValidPassword) {
-                return res.status(400).json({
+            const isValidPassword = await bcrypt.compare(password, user?.password || DUMMY_HASH);
+            if(!user || !isValidPassword) {
+                return res.status(401).json({
                     ok: false,
-                    msg: 'invalid credentials'
+                    msg: 'Email o contraseña incorrectos'
                 })
             }
 
@@ -125,10 +119,10 @@ const controller = {
 
         } catch (error) {
             console.log(`error in sign in`);
-            console.log(error);
+            console.log(error.message);
             return res.status(500).json({ 
                 ok: false,
-                msg: error.message 
+                msg: 'Error interno, probá de nuevo'
             });
         }
         

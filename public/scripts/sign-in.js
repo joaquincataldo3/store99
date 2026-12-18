@@ -43,13 +43,22 @@ const handleSubmit = async (form) => {
             return;
         }
 
-        const params = new URLSearchParams(window.location.search);
-        const returnTo = params.get('returnTo');
-        window.location.href = returnTo || '/';
+        window.location.href = getReturnPath();
     } catch {
         errorMsg.textContent = 'Error de conexión';
     } finally {
         setLoading(submitBtn, false);
+    }
+};
+
+// Solo vuelve a páginas de este sitio
+const getReturnPath = () => {
+    const returnTo = new URLSearchParams(window.location.search).get('returnTo') || '/';
+    try {
+        const url = new URL(returnTo, window.location.origin);
+        return url.origin === window.location.origin ? url.href : '/';
+    } catch {
+        return '/';
     }
 };
 
