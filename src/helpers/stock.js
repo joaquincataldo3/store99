@@ -1,5 +1,5 @@
 import db from "../database/models/index.js";
-const { Stock, Sequelize } = db;
+const { Stock, Sequelize, sequelize } = db;
 
 export const findStockByModel = async (modelId) => {
     return await Stock.findAll({
@@ -43,6 +43,16 @@ export const findAll = async () => {
 }
 
 export const syncStockSizes = async (modelId, newSizeIds, options = {}) => {
+    // Sin transacción propia se abre una: o se guardan todos los talles o ninguno
+    if (!options.transaction) {
+        return await sequelize.transaction(transaction =>
+            syncStockSizes(modelId, newSizeIds, { ...options, transaction })
+        );
+    }
+
+    // Los formularios mandan los ids como texto y la base los devuelve como número
+    const sizeIds = [...new Set(newSizeIds.map(Number))];
+
     const currentStock = await Stock.findAll({
         where: { model_id: modelId },
         raw: true,
@@ -51,22 +61,22 @@ export const syncStockSizes = async (modelId, newSizeIds, options = {}) => {
 
     const currentSizeIds = currentStock.map(s => s.size_id);
 
-    const toInsert = newSizeIds.filter(id => !currentSizeIds.includes(id));
-    const toDelete = currentSizeIds.filter(id => !newSizeIds.includes(id));
+    const toInsert = sizeIds.filter(id => !currentSizeIds.includes(id));
+    const toDelete = currentSizeIds.filter(id => !sizeIds.includes(id));
 
-    const insertPromises = toInsert.map(sizeId =>
-        Stock.create({ model_id: modelId, size_id: sizeId }, options)
-    );
+    if (toDelete.length > 0) {
+        await Stock.destroy({
+            where: {
+                model_id: modelId,
+                size_id: toDelete
+            },
+            transaction: options.transaction,
+        });
+    }
 
-    const deletePromise = Stock.destroy({
-        where: {
-            model_id: modelId,
-            size_id: toDelete
-        },
-        transaction: options.transaction,
-    });
-
-    await Promise.all([...insertPromises, deletePromise]);
+    for (const sizeId of toInsert) {
+        await Stock.create({ model_id: modelId, size_id: sizeId }, options);
+    }
 
     return { inserted: toInsert, deleted: toDelete };
 };

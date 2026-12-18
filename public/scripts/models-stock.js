@@ -9,26 +9,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   let tempSelectedSizes = new Set();    
   let stockItems;
 
-  // Abrir modal
-  toggleFilter.addEventListener('click', () => {
-    modal.style.display = 'block';
+  // 9.0 -> "9", 11.5 -> "11.5"
+  const formatSize = (size) => String(Number(size.us_size));
 
-    toggleFilter.addEventListener('click', () => {
+  // Abrir modal mostrando los talles que ya están aplicados
+  toggleFilter.addEventListener('click', () => {
     tempSelectedSizes = new Set(selectedSizes);
 
-    // Actualizar visualmente los botones
-    document.querySelectorAll('.size-filters button').forEach(btn => {
-      const size = btn.dataset.size;
-      if (tempSelectedSizes.has(size)) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+    sizeFiltersContainer.querySelectorAll('button').forEach(btn => {
+      btn.classList.toggle('active', tempSelectedSizes.has(btn.dataset.size));
     });
 
     modal.style.display = 'block';
-  });
-
   });
 
   // Cerrar modal
@@ -47,18 +39,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const res = await fetch('/api/stock');
     const resJson = await res.json();
     stockItems = resJson.data;
-    console.log('stock')
-    console.log(stockItems)
 
     loader.style.display = 'none';
 
     renderShoes();
 
-    const allSizes = new Set(
-      stockItems.map(i =>
-        i.size.arg_size.endsWith('.0') ? parseInt(i.size.us_size) : i.size.us_size
-      )
-    );
+    const allSizes = new Set(stockItems.map(item => formatSize(item.size)));
 
     allSizes.forEach(size => {
       const btn = document.createElement('button');
@@ -89,12 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     shoeList.innerHTML = '';
 
     const filteredItems = selectedSizes.size > 0
-      ? stockItems.filter(item => {
-          const sizeFormatted = item.size.arg_size.endsWith('.0')
-            ? parseInt(item.size.us_size)
-            : item.size.us_size;
-          return selectedSizes.has(sizeFormatted);
-        })
+      ? stockItems.filter(item => selectedSizes.has(formatSize(item.size)))
       : stockItems;
 
 
@@ -120,12 +101,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const mainImage = model.files?.find(f => f.thumb !== null)?.thumb;
 
-      const sizesHtml = sizes.map(s => {
-        const sizeFormatted = s.arg_size.endsWith('.0')
-          ? parseInt(s.us_size)
-          : s.us_size;
-        return `<span class="size-tag">${sizeFormatted} US</span>`;
-      }).join('');
+      const sizesHtml = sizes
+        .map(s => `<span class="size-tag">${formatSize(s)} US</span>`)
+        .join('');
 
       card.innerHTML = `
         <img src="${mainImage}" alt="${model.name}">
