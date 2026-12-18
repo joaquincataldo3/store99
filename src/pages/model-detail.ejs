@@ -8,88 +8,82 @@
 </head>
 
 <body>
-    <%- include ('partials/header') %>
-    <main class="main-container">
-        <!-- MOBILE CAROUSEL (solo se muestra <900px) -->
-        <div class="mobile-carousel" id="mobileCarousel">
-          <div class="mobile-slider" id="mobileSlider" aria-live="polite">
-            <% model.files.forEach((file, index) => { %>
-              <div class="mobile-slide" role="group" aria-roledescription="slide" aria-label="<%= index + 1 %> de <%= model.files.length %>">
-                <img src="<%= file.key %>" alt="Imagen <%= index + 1 %>" loading="<%= index === 0 ? 'eager' : 'lazy' %>">
-              </div>
+  <%- include ('partials/header') %>
+  <main class="detail">
+    <a class="back-link" href="<%= back.href %>">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><%= back.label %>
+    </a>
+
+    <div class="detail-layout">
+      <% const { photos } = model; %>
+      <div class="gallery<%= photos.length > 1 ? '' : ' gallery--single' %>" id="gallery">
+        <div class="gallery-stage">
+          <div class="gallery-track" id="galleryTrack" tabindex="0" role="group" aria-label="Fotos de <%= model.name %>">
+            <% photos.forEach((photo, index) => { %>
+            <img src="<%= photo.url %>" width="1200" height="1200" alt="<%= model.name %> <%= model.color %>, foto <%= index + 1 %> de <%= photos.length %>" loading="<%= index === 0 ? 'eager' : 'lazy' %>" draggable="false">
             <% }) %>
           </div>
-          <div class="dots" id="dots"></div>
-        </div>
-
-          <!-- DESKTOP (tu layout actual “tipo Nike”) -->
-          <div class="carousel-container">
-            <div class="thumbnail-column" id="thumbnailColumn">
-              <% model.files.forEach((file, index) => { %>
-                <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                  <img src="<%= file.key %>" alt="Miniatura" data-index="<%= index %>">
-                </div>
-              <% }) %>
-            </div>
-
-        <div class="main-image">
-          <img id="mainImage" src="<%= model.files[0]?.key %>" alt="Imagen principal">
-        </div>
-  </div>
-
-      <section class="product-info">
-        <div class="product-props">
-          <h2 class="brand"><%= model.brand.name %></h2>
-          <h1 class="model-name"><%= model.name.toUpperCase() %></h1>
-          <p class="color"><%= model.color.charAt(0).toUpperCase() + model.color.slice(1) %></p>
-        </div>
-      
-        <% if (model.stocks && model.stocks.length > 0) { %>
-        <div class="sizes-section">
-          <p class="sizes-label">Talles disponibles entrega inmediata</p>
-          <div class="sizes-grid">
-            <% model.stocks.forEach(size => { %>
-              <span class="size-tag"><%= size.us_size %></span>
-            <% }) %>
+          <% if (photos.length > 1) { %>
+          <div class="gallery-arrows">
+            <button type="button" id="prevPhoto" aria-label="Foto anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <button type="button" id="nextPhoto" aria-label="Foto siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
           </div>
+          <% } %>
+        </div>
+        <% if (photos.length > 1) { %>
+        <div class="gallery-thumbs" id="galleryThumbs">
+          <% photos.forEach((photo, index) => { %>
+          <button type="button" aria-label="Ver foto <%= index + 1 %>"<% if (index === 0) { %> aria-current="true"<% } %>><img src="<%= photo.thumb %>" width="600" height="600" alt=""></button>
+          <% }) %>
         </div>
         <% } %>
+      </div>
 
-        <ul class="copy" type="none">
-          <li><i class='bx bx-square'></i> Consultar otros talles por encargue</li>
-          <li><i class='bx bx-square'></i> Distintas formas de pago</li>
-          <li><i class='bx bx-square'></i> Envíos a todo el país</li>
-          <li><i class='bx bx-square'></i> Chequeá las reviews <a href="https://weartesters.com/" target="_blank" rel="noopener"><img class="wear" src="/assets/wear.webp" alt="Wear Testers"></a></li>
+      <section class="product">
+        <p class="product-brand"><%= model.brand %></p>
+        <h1><%= model.name %></h1>
+        <p class="product-color"><%= model.color %></p>
+
+        <% if (model.sizes.length) { %>
+        <h2>Talles con entrega inmediata</h2>
+        <ul class="product-sizes">
+          <% model.sizes.forEach(size => { %>
+          <li><strong><%= size.us %> US</strong><%= size.arg %> ARG</li>
+          <% }) %>
         </ul>
+        <% } %>
 
         <a class="whatsapp-btn" target="_blank" rel="noopener"
           href="https://wa.me/<%= whatsappNumber %>?text=<%= encodeURIComponent('Hola! Consulto por ' + model.name.toUpperCase() + ' ' + model.color) %>">
-          <i class='bx bxl-whatsapp'></i> Consultar por WhatsApp
+          <%- include('partials/wa-icon') %>Consultar por WhatsApp
         </a>
 
+        <ul class="product-info">
+          <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /></svg>Consultar otros talles por encargue</li>
+          <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /></svg>Distintas formas de pago</li>
+          <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z" /><circle cx="7.5" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></svg>Envíos a todo el país</li>
+          <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" /></svg>Chequeá las reviews <a href="https://weartesters.com/" target="_blank" rel="noopener"><img src="/assets/wear.webp" width="40" height="40" alt="WearTesters"></a></li>
+        </ul>
       </section>
-    </main>
+    </div>
 
-   
-    <% if(locals.isLogged) {  %>
-       <section class="actions-buttons">
-            <a class="action-btn" href="/editar-modelo/<%= model.id %>">Editar modelo</a>
-            <a class="action-btn" href="/editar-stock?modelId=<%= model.id %>">Actualizar stock</a>
-            <button class="action-btn delete-btn" data-model-id="<%= model.id %>" data-category-id="<%= model.categories && model.categories[0] ? model.categories[0].id : '1' %>">Eliminar</button>
-        </section>
+    <% if (locals.isLogged) { %>
+    <section class="admin-actions" aria-label="Administrar modelo">
+      <a class="action-btn" href="/editar-modelo/<%= model.id %>">Editar modelo</a>
+      <a class="action-btn" href="/editar-stock?modelId=<%= model.id %>">Actualizar stock</a>
+      <button class="action-btn delete-btn" id="deleteModel" type="button" data-model-id="<%= model.id %>" data-category-id="<%= model.categoryId %>">Eliminar</button>
+    </section>
     <div id="deleteModal" class="modal-overlay">
-      <div class="modal-content">
-        <h3>¿Estás seguro de eliminarlo?</h3>
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+        <h3 id="deleteTitle">¿Estás seguro de eliminarlo?</h3>
         <div class="modal-actions">
-          <button id="confirmDelete" class="action-btn delete-btn">Aceptar</button>
-          <button id="cancelDelete" class="action-btn">Cancelar</button>
+          <button id="confirmDelete" class="action-btn delete-btn" type="button">Aceptar</button>
+          <button id="cancelDelete" class="action-btn" type="button">Cancelar</button>
         </div>
       </div>
     </div>
-    <%  } %>
-    
-   
-    <%- include ('partials/footer') %>
-
+    <% } %>
+  </main>
+  <%- include ('partials/footer') %>
 </body>
 </html>

@@ -3,39 +3,43 @@
 
 <head>
     <%- include ('partials/head') %>
-    <link rel="stylesheet" href="/css/models-list.css">
-    <link rel="stylesheet" href="/css/models-stock.css">
+    <link rel="stylesheet" href="/css/shoe-card.css">
+    <link rel="stylesheet" href="/css/catalog.css">
     <script type="module" src="/scripts/models-stock.js"></script>
 </head>
 
 <body>
   <%- include ('partials/header') %>
-  <main>
-    <div class="loader" id="loader"></div>
-    <div class="container">
-      <div class="titles-container">
-        <h1 class="title">Zapatillas en stock</h1>
-        <h3 class="subtitle">Entrega inmediata</h3>
+  <main class="catalog">
+    <h1>Zapatillas en stock</h1>
+    <p class="catalog-intro">Entrega inmediata</p>
+
+    <% if (sizes.length > 1) { %>
+    <section class="size-filter" aria-label="Filtrar por talle">
+      <div class="size-filter-bar">
+        <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="sizeOptions">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9" /><circle cx="15" cy="7" r="3" /><circle cx="9" cy="17" r="3" /></svg>
+          <span id="filterLabel">Filtrar por talle</span>
+        </button>
+        <button class="filter-clear" id="filterClear" type="button" hidden>Ver todos</button>
       </div>
-      <div class="filter-container">
-        <div class="filter-toggle">
-          <i class='bx bx-filter'></i> Filtrar por talle
-        </div>
+      <div class="size-options" id="sizeOptions" hidden>
+        <% sizes.forEach(size => { %>
+        <button class="filter-btn" type="button" data-size="<%= size.us %>" aria-pressed="false"><strong><%= size.us %> US</strong><span><%= size.arg %> ARG</span></button>
+        <% }) %>
       </div>
-      <div id="shoe-list" class="shoe-grid"></div>
+    </section>
+    <% } %>
+
+    <% if (cards.length) { %>
+    <div class="shoe-grid">
+      <% cards.forEach(shoe => { %><%- include('partials/shoe-card', { shoe }) %><% }) %>
     </div>
-    <div id="filterModal" class="modal">
-      <div class="modal-content">
-        <span class="close-modal">&times;</span>
-        <h2>Filtrar por talle</h2>
-        <div id="size-filters" class="size-filters"></div>
-        <div class="modal-actions">
-          <button id="cancelFilter" class="cancel-btn">Cancelar</button>
-          <button id="applyFilter" class="apply-btn">Aplicar</button>
-        </div>
-    </div>
-</div>
+    <% } else { %>
+    <p class="catalog-empty"><%= locals.failed ? 'No pudimos cargar los modelos. Probá de nuevo en un rato.' : 'Por ahora no hay modelos en stock.' %></p>
+    <% } %>
+  </main>
+
   <%- include ('partials/footer') %>
-   
 </body>
 </html>

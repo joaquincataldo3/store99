@@ -1,6 +1,7 @@
 import db from "../database/models/index.js";
 import { getCloudinaryUrl } from "./cloudinary.js";
 import { formatName } from "./seo.js";
+import { formatSizes } from "./size.js";
 
 const { Model, ModelCategory, Brand, File, Category, Stock, Sequelize } = db;
 
@@ -142,13 +143,33 @@ export const findLatest = async (limit = 3) => {
   }
 }
 
-// Datos que necesita una tarjeta del inicio
+export const formatColor = (color) => formatName(color).replace(/\s*\/\s*/g, ' / ');
+
+// Datos que necesita una tarjeta
 export const getModelCard = (model) => {
   const file = model.files?.find(f => f.main_file) || model.files?.[0];
   return {
     id: model.id,
     name: formatName(model.name),
-    color: formatName(model.color).replace(/\s*\/\s*/g, ' / '),
-    image: file && getCloudinaryUrl(file.regular_filename, { thumb: true })
+    color: formatColor(model.color),
+    image: file && getCloudinaryUrl(file.regular_filename, { thumb: true, square: true })
   };
+}
+
+// Tarjetas de encargue, con la marca para poder filtrar
+export const getOrderCards = (models) =>
+  models.map(model => ({ ...getModelCard(model), brand: formatName(model.brand?.name || '') }));
+
+// Tarjetas de stock: una por modelo, con todos sus talles. Primero los modelos más nuevos
+export const getStockCards = (stockItems) => {
+  const models = new Map();
+  stockItems.forEach(({ model, size }) => {
+    if (!model || !size) return;
+    if (!models.has(model.id)) models.set(model.id, { model, sizes: [] });
+    models.get(model.id).sizes.push(size);
+  });
+
+  return [...models.values()]
+    .sort((a, b) => b.model.id - a.model.id)
+    .map(({ model, sizes }) => ({ ...getModelCard(model), sizes: formatSizes(sizes) }));
 }

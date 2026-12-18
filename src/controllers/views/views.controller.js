@@ -1,8 +1,12 @@
-import { findLatest, findModelById, getModelCard } from "../../helpers/model.js";
+import {
+    findAllModelsByCategory, findLatest, findModelById, formatColor, getModelCard, getOrderCards, getStockCards
+} from "../../helpers/model.js";
+import { findAll as findAllStock } from "../../helpers/stock.js";
+import { formatSizes } from "../../helpers/size.js";
 import { getFilesFromDbByShoeId } from "../../helpers/file.js";
 import { getCloudinaryUrl } from "../../helpers/cloudinary.js";
 import { checkIfLogged } from "../../helpers/auth.js";
-import { getModelMeta, pagesMeta } from "../../helpers/seo.js";
+import { formatName, getModelMeta, pagesMeta } from "../../helpers/seo.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -30,13 +34,26 @@ const controller = {
         if (!model) return res.status(404).render('not-found');
         return res.render('model-form', { modelId: model.id });
     },
-    modelsList: (req, res) => {
+    modelsList: async (req, res) => {
         if (!['1', '2'].includes(req.query.categoryId)) {
             return res.redirect('/zapatillas-encargue?categoryId=1');
         }
-        return res.render('models-list', {
-            meta: req.query.categoryId === '2' ? pagesMeta.kidsOrders : pagesMeta.adultOrders
-        })
+        const isKids = req.query.categoryId === '2';
+        const page = { isKids, meta: isKids ? pagesMeta.kidsOrders : pagesMeta.adultOrders };
+        try {
+            const rows = await findAllModelsByCategory(req.query.categoryId);
+            const cards = getOrderCards(rows.map(row => row.model));
+
+            // Marcas con modelos en esta categoría, primero las que más tienen
+            const counts = new Map();
+            cards.forEach(({ brand }) => brand && counts.set(brand, (counts.get(brand) || 0) + 1));
+            const brands = [...counts].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+
+            return res.render('models-list', { ...page, cards, brands });
+        } catch (error) {
+            console.log('Error al obtener los modelos por encargue:', error);
+            return res.status(500).render('models-list', { ...page, cards: [], brands: [], failed: true });
+        }
     },
     modelDetail: async (req, res) => {
         try {
@@ -48,23 +65,30 @@ const controller = {
 
             const filesFromDb = await getFilesFromDbByShoeId(dbModel.id);
 
-            const filesWithUrls = await Promise.all(
-                filesFromDb.map(async file => {
-                    const regularUrl = getCloudinaryUrl(file.regular_filename);
-                    return {
-                        key: regularUrl,
-                        main_file: file.main_file
-                    };
-                })
-            );
-            filesWithUrls.sort((a, b) => (b.main_file || 0) - (a.main_file || 0));
+            const photos = filesFromDb.map(file => ({
+                url: getCloudinaryUrl(file.regular_filename, { square: true }),
+                thumb: getCloudinaryUrl(file.regular_filename, { thumb: true, square: true }),
+                main_file: file.main_file
+            }));
+            photos.sort((a, b) => (b.main_file || 0) - (a.main_file || 0));
 
             const isLogged = checkIfLogged(req, res);
+            const sizes = formatSizes(dbModel.stocks || []);
+            const categoryId = dbModel.categories?.some(category => category.id === 1) ? 1 : dbModel.categories?.[0]?.id || 1;
             return res.render('model-detail', {
                 model: {
-                    ...dbModel.dataValues,
-                    files: filesWithUrls
+                    id: dbModel.id,
+                    name: formatName(dbModel.name),
+                    color: formatColor(dbModel.color),
+                    brand: formatName(dbModel.brand?.name || ''),
+                    categoryId,
+                    sizes,
+                    photos
                 },
+                // Vuelve al listado donde está el modelo
+                back: sizes.length
+                    ? { href: '/zapatillas-stock', label: 'Stock' }
+                    : { href: `/zapatillas-encargue?categoryId=${categoryId}`, label: categoryId === 2 ? 'Encargue niño' : 'Encargue adulto' },
                 isLogged,
                 meta: getModelMeta(dbModel, filesFromDb)
             });
@@ -76,9 +100,15 @@ const controller = {
     editStock: (req, res) => {
         return res.render('edit-stock')
     },
-    modelsStock: (req, res) => {
-        const isLogged = checkIfLogged(req);
-        return res.render('model-stocks', {isLogged, meta: pagesMeta.stock});
+    modelsStock: async (req, res) => {
+        try {
+            const stock = await findAllStock();
+            const sizes = formatSizes(stock.map(item => item.size).filter(Boolean));
+            return res.render('model-stocks', { meta: pagesMeta.stock, cards: getStockCards(stock), sizes });
+        } catch (error) {
+            console.log('Error al obtener el stock:', error);
+            return res.status(500).render('model-stocks', { meta: pagesMeta.stock, cards: [], sizes: [], failed: true });
+        }
     },
     formaComprar: (req, res) => {
         // Solo se comparte por link directo: no debe aparecer en buscadores

@@ -34,14 +34,18 @@ export const deleteFilesFromCloudinary = async (files) => {
 
 const KNOWN_IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|avif|heif|gif)$/i;
 
-export const getCloudinaryUrl = (publicId, { thumb = false, format = 'webp' } = {}) => {
+export const getCloudinaryUrl = (publicId, { thumb = false, square = false, format = 'webp' } = {}) => {
   let normalizedId = publicId.replace(KNOWN_IMAGE_EXTENSIONS, '');
   if (!normalizedId.startsWith('store99/')) normalizedId = `store99/${normalizedId}`;
+  const width = thumb ? 600 : 1200;
+  const resize = { width, crop: 'scale' };
+
   return cloudinary.url(normalizedId, {
-    width: thumb ? 600 : 1200,
-    crop: 'scale',
+    // square: a las fotos apaisadas les completa el fondo, para que entren enteras en un cuadrado
+    transformation: square
+      ? [resize, { if: 'ar_gt_1.0' }, { width, aspect_ratio: '1.0', crop: 'pad', background: 'auto' }, { if: 'end' }, { quality: 'auto' }]
+      : [{ ...resize, quality: 'auto' }],
     format,
-    quality: 'auto',
     secure: true,
   });
 };

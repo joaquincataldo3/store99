@@ -1,5 +1,6 @@
 .footer {
   margin-top: 60px;
+  border-top: 5px solid var(--red);
   background: var(--navy);
   color: #fff;
 }

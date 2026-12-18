@@ -3,6 +3,7 @@
 
 <head>
     <%- include ('partials/head') %>
+    <link rel="stylesheet" href="/css/shoe-card.css">
     <link rel="stylesheet" href="/css/home.css">
 </head>
 
@@ -34,15 +35,9 @@
         <h2>Últimas publicadas</h2>
         <a class="see-all" href="/zapatillas-encargue?categoryId=1">Ver todas</a>
       </div>
-      <div class="latest-grid">
+      <div class="shoe-grid">
         <% latest.forEach(shoe => { %>
-        <a class="shoe" href="/modelo/<%= shoe.id %>">
-          <span class="shoe-photo">
-            <% if (shoe.image) { %><img loading="lazy" src="<%= shoe.image %>" alt=""><% } %>
-          </span>
-          <span class="shoe-name"><%= shoe.name %></span>
-          <span class="shoe-color"><%= shoe.color %></span>
-        </a>
+        <%- include('partials/shoe-card', { shoe }) %>
         <% }) %>
       </div>
     </section>

@@ -3,37 +3,35 @@
 
 <head>
     <%- include ('partials/head') %>
-    <link rel="stylesheet" href="/css/models-list.css">
+    <link rel="stylesheet" href="/css/shoe-card.css">
+    <link rel="stylesheet" href="/css/catalog.css">
     <script type="module" src="/scripts/models-list.js"></script>
 </head>
 
 <body>
   <%- include ('partials/header') %>
-  <main>
-    <div class="container">
-      <div class="titles-container">
-        <h1 class="title">Zapatillas por encargue</h1>
-        <h3 class="subtitle">Demora 20 a 30 días</h3>
-      </div>
-      <div id="brand-filters" class="brand-filters"></div>
-      <div class="loader" id="loader"></div>
-      <div id="shoe-list" class="shoe-grid"></div>
-    </div>
+  <main class="catalog">
+    <h1>Zapatillas por encargue<%= isKids ? ' para niños' : '' %></h1>
+    <p class="catalog-intro">Exclusivas. Consultar demora</p>
 
-    <!-- Filter popup — mobile / tablet -->
-    <div class="filter-overlay" id="filterOverlay">
-      <div class="filter-popup">
-        <div class="filter-popup-header">
-          <span>Filtrar por marca</span>
-          <button class="filter-popup-close" id="filterPopupClose" aria-label="Cerrar">
-            <i class='bx bx-x'></i>
-          </button>
-        </div>
-        <div class="filter-popup-pills" id="filterPopupPills"></div>
-      </div>
+    <% if (brands.length > 1) { %>
+    <div class="brand-filter" id="brandFilter" role="group" aria-label="Filtrar por marca">
+      <button class="filter-btn" type="button" data-brand="" aria-pressed="true">Todas</button>
+      <% brands.forEach(brand => { %>
+      <button class="filter-btn" type="button" data-brand="<%= brand.toLowerCase() %>" aria-pressed="false"><%= brand %></button>
+      <% }) %>
     </div>
+    <% } %>
+
+    <% if (cards.length) { %>
+    <div class="shoe-grid">
+      <% cards.forEach(shoe => { %><%- include('partials/shoe-card', { shoe }) %><% }) %>
+    </div>
+    <% } else { %>
+    <p class="catalog-empty"><%= locals.failed ? 'No pudimos cargar los modelos. Probá de nuevo en un rato.' : 'Por ahora no hay modelos por encargue.' %></p>
+    <% } %>
   </main>
 
-   <%- include ('partials/footer') %>
+  <%- include ('partials/footer') %>
 </body>
 </html>

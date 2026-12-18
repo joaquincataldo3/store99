@@ -1,0 +1,15 @@
+<%# Tarjeta de un modelo. Recibe: shoe { id, name, color, image, brand?, sizes? } %>
+<a class="shoe" href="/modelo/<%= shoe.id %>"<% if (shoe.brand) { %> data-brand="<%= shoe.brand.toLowerCase() %>"<% } %><% if (shoe.sizes) { %> data-sizes="<%= shoe.sizes.map(size => size.us).join(' ') %>"<% } %>>
+  <span class="shoe-photo">
+    <% if (shoe.image) { %><img loading="lazy" width="600" height="600" src="<%= shoe.image %>" alt=""><% } %>
+  </span>
+  <span class="shoe-body">
+    <span class="shoe-name"><%= shoe.name %></span>
+    <span class="shoe-color"><%= shoe.color %></span>
+    <% if (shoe.sizes) { %>
+    <span class="shoe-sizes">
+      <% shoe.sizes.forEach(size => { %><span class="shoe-size" data-size="<%= size.us %>"><%= size.us %> US</span><% }) %>
+    </span>
+    <% } %>
+  </span>
+</a>
